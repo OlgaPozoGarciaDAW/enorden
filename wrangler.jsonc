@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "name": "enorden",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "enorden_db",
+      "database_name": "enorden-db",
+      "database_id": "aa8cf97f-53a0-4abc-9b21-0b6295a4cde8",
+      "migrations_dir": "./drizzle"
+    }
+  ]
+}

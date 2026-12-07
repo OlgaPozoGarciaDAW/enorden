@@ -1,16 +1,22 @@
+
 ---
+import Layout from '../layouts/Layout.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="EnOrden | Inicio">
+  <main class="min-h-screen flex items-center justify-center bg-slate-50 px-6">
+    <section class="text-center max-w-lg">
+      <h1 class="text-5xl font-bold text-slate-800 mb-4">
+        EnOrden
+      </h1>
+
+      <p class="text-lg text-slate-600 mb-6">
+        Organiza tus tareas de forma sencilla y ten todo bajo control.
+      </p>
+
+      <p class="text-sm text-slate-400">
+        Tu espacio para organizar el día a día.
+      </p>
+    </section>
+  </main>
+</Layout>
