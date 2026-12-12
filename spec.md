@@ -1,59 +1,69 @@
-# EnOrden - Proyecto final DAW
+# Especificación del proyecto — EnOrden
 
-**Cliente:** Gestión Ágil  
-**Tipo de proyecto:** Aplicación web  
-**Estado:** En desarrollo  
-**Fecha de entrega final:** 18 de diciembre de 2026
+## 1. Identificación del proyecto
 
-## 1. Cliente y necesidades
+**Nombre:** EnOrden  
+**Cliente:** Gestión Ágil (empresa ficticia).  
+**Tipo de proyecto:** Aplicación web de gestión de tareas.
 
-El cliente es una empresa ficticia llamada Gestión Ágil, que se dedica a realizar trabajos administrativos y de gestión de documentos para otras pequeñas empresas y autónomos.
+### Descripción del cliente y necesidad
 
-Actualmente, los trabajadores organizan sus tareas utilizando notas, correos electrónicos y hojas de cálculo. Esto hace que a veces les cueste saber qué tareas tienen pendientes, cuáles han terminado y cuáles son más importantes.
+Gestión Ágil es una empresa ficticia dedicada a la gestión administrativa y documental de pequeñas empresas y trabajadores autónomos.
 
-Por eso, necesitan una aplicación web donde puedan tener todas sus tareas organizadas en un mismo sitio. Cada trabajador podrá entrar con su propia cuenta y gestionar sus tareas, pudiendo añadir otras nuevas, modificarlas, eliminarlas y marcar las que ya estén terminadas.
+Sus trabajadores necesitan organizar las tareas del día a día sin depender de notas, correos electrónicos y hojas de cálculo independientes.
 
-## 2. Tipo de proyecto
+EnOrden nace para ofrecer un espacio centralizado donde cada usuario pueda organizar y consultar sus propias tareas.
 
-El proyecto consiste en desarrollar una aplicación web que permita a los usuarios gestionar y organizar sus tareas de forma sencilla.
+## 2. Objetivos del proyecto
 
-Cada usuario tendrá que registrarse e iniciar sesión para poder acceder a sus tareas. La aplicación permitirá crear, consultar, modificar y eliminar tareas, así como organizarlas mediante categorías, prioridades y fechas límite.
+Desarrollar una aplicación web que permita:
 
-La aplicación contará con una interfaz sencilla, intuitiva y adaptable a ordenadores y dispositivos móviles.
+- Registrar usuarios e iniciar y cerrar sesión.
+- Gestionar tareas de forma individual.
+- Crear, consultar, editar y eliminar tareas.
+- Clasificar tareas mediante categorías y prioridades.
+- Establecer fechas de vencimiento.
+- Controlar el estado de las tareas.
+- Buscar, filtrar y ordenar tareas.
+- Consultar indicadores de resumen.
+- Acceder desde dispositivos móviles y de escritorio.
 
-## 3. Tecnologías
+## 3. Tecnologías utilizadas
 
-- **Astro 7:** framework utilizado para desarrollar la aplicación.
-- **TypeScript:** lenguaje utilizado para implementar la lógica de la aplicación.
-- **Tailwind CSS 4:** herramienta utilizada para diseñar la interfaz y adaptarla a diferentes dispositivos.
-- **Cloudflare D1:** base de datos SQL compatible con SQLite para almacenar la información.
-- **Drizzle ORM:** herramienta utilizada para gestionar las consultas y el esquema de la base de datos.
-- **Better Auth:** sistema utilizado para gestionar el registro, el inicio de sesión y las sesiones de los usuarios.
-- **Cloudflare Workers:** entorno de ejecución para la aplicación.
-- **Git y GitHub:** herramientas utilizadas para el control de versiones y el almacenamiento del código.
+| Tecnología | Finalidad |
+|---|---|
+| Astro 7 | Framework principal de la aplicación. |
+| TypeScript | Tipado y mantenimiento del código. |
+| Tailwind CSS 4 | Diseño y estilos. |
+| Cloudflare D1 | Base de datos SQLite. |
+| Drizzle ORM | Acceso y gestión de datos. |
+| Better Auth | Autenticación y gestión de sesiones. |
+| Cloudflare Workers | Despliegue de la aplicación. |
+| Git y GitHub | Control de versiones y repositorio. |
 
-He elegido estas tecnologías porque son herramientas adecuadas para desarrollar una aplicación web moderna y permiten trabajar con tecnologías utilizadas durante el ciclo formativo.
+### Justificación tecnológica
+
+Se ha elegido Astro por su estructura sencilla y su capacidad para desarrollar aplicaciones web con buen rendimiento.
+
+TypeScript permite trabajar con tipos y detectar errores durante el desarrollo. Tailwind CSS facilita la creación de una interfaz adaptable.
+
+Cloudflare D1 proporciona una base de datos compatible con SQLite. Drizzle ORM facilita las consultas y la interacción con la base de datos. Better Auth permite implementar el registro, el inicio de sesión y la gestión de sesiones.
+
+Finalmente, Cloudflare Workers permite publicar la aplicación en producción.
 
 ## 4. Modelo de datos
 
-### Usuario (User)
+La aplicación utiliza las siguientes entidades principales:
+
+### User
+Representa a los usuarios registrados.
+
+Se utilizan también las tablas auxiliares de Better Auth para gestionar cuentas, sesiones y verificaciones.
+
+### Task
+Representa las tareas creadas por los usuarios.
 
 Campos principales:
-- id
-- name
-- email
-- emailVerified
-- image
-- createdAt
-- updatedAt
-
-La autenticación también utiliza las tablas auxiliares de sesiones, cuentas y verificaciones gestionadas por Better Auth.
-
-Cada usuario podrá tener varias tareas, pero solamente podrá consultar y gestionar las suyas.
-
-### Tarea (Task)
-
-Campos:
 - id
 - title
 - description
@@ -65,88 +75,128 @@ Campos:
 - userId
 - categoryId
 
-Cada tarea estará asociada a un usuario y podrá pertenecer a una categoría.
+### Category
+Representa las categorías disponibles para clasificar las tareas.
 
-El estado de una tarea podrá ser pendiente o completada. La prioridad podrá ser baja, media o alta.
-
-### Categoría (Category)
-
-Campos:
+Campos principales:
 - id
 - name
 
-Una categoría podrá estar asociada a varias tareas. Algunas categorías iniciales son Trabajo, Personal, Estudios y Otros.
+### Relaciones
 
-## 5. Funcionalidades
+- Un usuario puede tener muchas tareas.
+- Cada tarea pertenece a un usuario.
+- Una categoría puede estar asociada a muchas tareas.
+- Cada tarea puede estar asociada a una categoría.
 
-### MVP imprescindible
+## 5. Alcance del proyecto
 
-- Registro de nuevos usuarios.
-- Inicio y cierre de sesión.
+La propuesta inicial fue validada por el profesor sin solicitar cambios ni recortes.
+
+### Funcionalidades principales (MVP)
+
+- Registro e inicio de sesión.
+- Cierre de sesión.
 - Protección de las páginas privadas.
-- Crear nuevas tareas.
-- Consultar las tareas propias.
-- Modificar tareas.
-- Eliminar tareas.
-- Marcar tareas como pendientes o completadas.
-- Elegir una prioridad para cada tarea.
-- Organizar tareas por categorías.
-- Asignar fechas límite.
-- Evitar que un usuario pueda acceder a las tareas de otra persona.
-- Validar los datos de los formularios.
-- Mostrar mensajes de error y confirmación.
-- Adaptar la aplicación a ordenadores y dispositivos móviles.
+- Creación, consulta, edición y eliminación de tareas.
+- Gestión de estados y prioridades.
+- Clasificación por categorías.
+- Fechas de vencimiento.
+- Separación de tareas por usuario.
+- Validación de formularios.
+- Gestión de errores y confirmaciones.
+- Diseño adaptable a dispositivos móviles.
 
-### Funcionalidades deseables
+### Funcionalidades adicionales
 
-- Filtrar tareas por estado.
-- Filtrar tareas por prioridad.
-- Buscar tareas por título.
-- Ordenar las tareas por fecha de creación y fecha límite.
-- Mostrar un resumen con el número de tareas totales, pendientes y completadas.
+- Búsqueda de tareas por título.
+- Filtros por estado y prioridad.
+- Ordenación de tareas.
+- Indicadores de resumen.
 
-### Estado de desarrollo
+### Funcionalidades fuera del alcance
 
-Las funcionalidades principales del MVP y las funcionalidades deseables indicadas se encuentran implementadas y se han probado durante el desarrollo local.
-
-Queda pendiente completar las comprobaciones finales, revisar la documentación y realizar el despliegue y las pruebas en producción.
-
-### Fuera de alcance
-
-- Compartir tareas con otros usuarios.
+- Compartir tareas entre usuarios.
 - Asignar tareas a otros trabajadores.
-- Enviar notificaciones por correo electrónico.
-- Crear recordatorios automáticos.
-- Desarrollar una aplicación para móviles.
-- Añadir un calendario avanzado.
-- Recuperar contraseñas mediante correo electrónico.
+- Notificaciones por correo electrónico.
+- Recordatorios automáticos.
+- Aplicación móvil nativa.
+- Calendario avanzado.
+- Recuperación de contraseña mediante correo electrónico.
 
-## 6. Plan personal
+## 6. Planificación por hitos
 
-### Hito 2 - Preparación del proyecto
+### Hito 1 — Análisis y especificación
 
-- Crear el repositorio en GitHub.
-- Inicializar el proyecto Astro.
-- Instalar las dependencias necesarias.
-- Preparar la estructura de carpetas.
-- Configurar Cloudflare D1 y Drizzle ORM.
-- Integrar Better Auth.
-- Preparar el README inicial.
+- Identificación del cliente y sus necesidades.
+- Definición del tipo de proyecto.
+- Selección y justificación de tecnologías.
+- Diseño del modelo de datos.
+- Definición del MVP y del alcance.
+- Validación de la propuesta por el profesor.
 
-### Hito 3 - Desarrollo de la aplicación
+**Estado:** Completado. Propuesta aprobada sin cambios ni recortes.
 
-- Implementar el registro y el inicio de sesión.
-- Desarrollar la pantalla principal.
-- Implementar la creación, consulta, edición y eliminación de tareas.
-- Añadir estados, prioridades y categorías.
-- Proteger los datos de cada usuario.
-- Añadir validaciones y gestión de errores.
-- Implementar filtros, búsqueda y ordenación.
-- Crear indicadores de resumen de tareas.
-- Adaptar el diseño a dispositivos móviles.
-- Comprobar el funcionamiento de las funcionalidades.
+### Hito 2 — Preparación del proyecto
 
-### Hito 4 - Revisión y entrega
+- Creación del repositorio en GitHub.
+- Inicialización del proyecto Astro.
+- Instalación de dependencias.
+- Preparación de la estructura de carpetas.
+- Configuración de Cloudflare D1 y Drizzle ORM.
+- Integración de Better Auth.
+- Preparación del README inicial.
 
-- Revisar y corregir posibles errores.
-- Mejorar los detalles del diseño
+**Estado:** Completado.
+
+### Hito 3 — Desarrollo de la aplicación
+
+- Implementación del registro y el inicio de sesión.
+- Desarrollo de la pantalla principal.
+- Implementación de las operaciones CRUD de tareas.
+- Incorporación de estados, prioridades y categorías.
+- Protección de los datos de cada usuario.
+- Validaciones y gestión de errores.
+- Filtros, búsqueda y ordenación.
+- Indicadores de resumen.
+- Adaptación a dispositivos móviles.
+- Comprobación de las funcionalidades.
+
+**Estado:** Completado.
+
+### Hito 4 — Revisión y entrega
+
+- Revisión y corrección de posibles errores.
+- Mejora de los detalles del diseño.
+- Despliegue de la aplicación en producción.
+- Revisión de la documentación.
+- Preparación de la demo y defensa del proyecto.
+
+**Estado:** Aplicación desplegada y funcional. Documentación revisada. Preparación de la defensa pendiente.
+
+## 7. Estado actual del proyecto
+
+EnOrden dispone de una versión funcional desplegada en Cloudflare Workers.
+
+La aplicación permite registrar e iniciar sesión, gestionar tareas, clasificarlas, establecer prioridades y fechas, realizar búsquedas y filtros y consultar resúmenes.
+
+Se ha comprobado el funcionamiento de las operaciones principales y la separación de tareas entre usuarios.
+
+### URL de producción
+
+https://enorden.hola-workers-olga.workers.dev
+
+### Repositorio
+
+https://github.com/OlgaPozoGarciaDAW/enorden.git
+
+## 8. Entrega y defensa
+
+La entrega final incluye:
+
+- Aplicación desplegada y accesible públicamente.
+- Repositorio completo en GitHub.
+- Especificación final del proyecto.
+- README con descripción, tecnologías, decisiones técnicas e instrucciones de instalación.
+- Demostración individual de 10 minutos sobre la aplicación en producción.
+- Explicación de las decisiones técnicas y del código desarrollado.
