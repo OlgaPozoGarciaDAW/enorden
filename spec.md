@@ -1,9 +1,9 @@
-
 # EnOrden - Proyecto final DAW
 
 **Cliente:** Gestión Ágil  
 **Tipo de proyecto:** Aplicación web  
-**Estado:** Propuesta validada
+**Estado:** En desarrollo  
+**Fecha de entrega final:** 18 de diciembre de 2026
 
 ## 1. Cliente y necesidades
 
@@ -15,34 +15,41 @@ Por eso, necesitan una aplicación web donde puedan tener todas sus tareas organ
 
 ## 2. Tipo de proyecto
 
-El proyecto será una aplicación web, ya que los usuarios podrán interactuar con ella y guardar sus propios datos.
+El proyecto consiste en desarrollar una aplicación web que permita a los usuarios gestionar y organizar sus tareas de forma sencilla.
 
-Cada usuario tendrá que registrarse e iniciar sesión para poder acceder a sus tareas. La idea es que sea una aplicación fácil de utilizar y que ayude a organizar mejor el trabajo diario.
+Cada usuario tendrá que registrarse e iniciar sesión para poder acceder a sus tareas. La aplicación permitirá crear, consultar, modificar y eliminar tareas, así como organizarlas mediante categorías, prioridades y fechas límite.
+
+La aplicación contará con una interfaz sencilla, intuitiva y adaptable a ordenadores y dispositivos móviles.
 
 ## 3. Tecnologías
 
-- Astro: para desarrollar el frontend.
-- Tailwind CSS: para diseñar la interfaz.
-- SQLite: para almacenar los datos.
-- Drizzle ORM: para gestionar la base de datos.
-- Better Auth: para gestionar el registro y el inicio de sesión.
-- GitHub: para guardar el proyecto y controlar los cambios.
-- Cloudflare: para publicar la aplicación.
+- **Astro 7:** framework utilizado para desarrollar la aplicación.
+- **TypeScript:** lenguaje utilizado para implementar la lógica de la aplicación.
+- **Tailwind CSS 4:** herramienta utilizada para diseñar la interfaz y adaptarla a diferentes dispositivos.
+- **Cloudflare D1:** base de datos SQL compatible con SQLite para almacenar la información.
+- **Drizzle ORM:** herramienta utilizada para gestionar las consultas y el esquema de la base de datos.
+- **Better Auth:** sistema utilizado para gestionar el registro, el inicio de sesión y las sesiones de los usuarios.
+- **Cloudflare Workers:** entorno de ejecución para la aplicación.
+- **Git y GitHub:** herramientas utilizadas para el control de versiones y el almacenamiento del código.
 
-He elegido estas tecnologías porque son herramientas que hemos utilizado durante el curso y considero que son adecuadas para desarrollar este proyecto.
+He elegido estas tecnologías porque son herramientas adecuadas para desarrollar una aplicación web moderna y permiten trabajar con tecnologías utilizadas durante el ciclo formativo.
 
 ## 4. Modelo de datos
 
 ### Usuario (User)
 
-Campos:
+Campos principales:
 - id
 - name
 - email
 - emailVerified
+- image
 - createdAt
+- updatedAt
 
-Cada usuario podrá tener varias tareas, pero solamente podrá acceder a las suyas.
+La autenticación también utiliza las tablas auxiliares de sesiones, cuentas y verificaciones gestionadas por Better Auth.
+
+Cada usuario podrá tener varias tareas, pero solamente podrá consultar y gestionar las suyas.
 
 ### Tarea (Task)
 
@@ -60,20 +67,23 @@ Campos:
 
 Cada tarea estará asociada a un usuario y podrá pertenecer a una categoría.
 
+El estado de una tarea podrá ser pendiente o completada. La prioridad podrá ser baja, media o alta.
+
 ### Categoría (Category)
 
 Campos:
 - id
 - name
 
-Una categoría podrá tener varias tareas. Algunas categorías podrían ser trabajo, personal o estudios.
+Una categoría podrá estar asociada a varias tareas. Algunas categorías iniciales son Trabajo, Personal, Estudios y Otros.
 
 ## 5. Funcionalidades
 
 ### MVP imprescindible
 
-- Registro e inicio de sesión.
-- Cierre de sesión.
+- Registro de nuevos usuarios.
+- Inicio y cierre de sesión.
+- Protección de las páginas privadas.
 - Crear nuevas tareas.
 - Consultar las tareas propias.
 - Modificar tareas.
@@ -81,17 +91,25 @@ Una categoría podrá tener varias tareas. Algunas categorías podrían ser trab
 - Marcar tareas como pendientes o completadas.
 - Elegir una prioridad para cada tarea.
 - Organizar tareas por categorías.
+- Asignar fechas límite.
 - Evitar que un usuario pueda acceder a las tareas de otra persona.
-- Validar los formularios.
+- Validar los datos de los formularios.
 - Mostrar mensajes de error y confirmación.
-- Adaptar la aplicación a ordenador y móvil.
+- Adaptar la aplicación a ordenadores y dispositivos móviles.
 
-### Deseable
+### Funcionalidades deseables
 
 - Filtrar tareas por estado.
-- Filtrar por prioridad.
+- Filtrar tareas por prioridad.
 - Buscar tareas por título.
-- Ordenar las tareas por fecha de vencimiento.
+- Ordenar las tareas por fecha de creación y fecha límite.
+- Mostrar un resumen con el número de tareas totales, pendientes y completadas.
+
+### Estado de desarrollo
+
+Las funcionalidades principales del MVP y las funcionalidades deseables indicadas se encuentran implementadas y se han probado durante el desarrollo local.
+
+Queda pendiente completar las comprobaciones finales, revisar la documentación y realizar el despliegue y las pruebas en producción.
 
 ### Fuera de alcance
 
@@ -111,7 +129,7 @@ Una categoría podrá tener varias tareas. Algunas categorías podrían ser trab
 - Inicializar el proyecto Astro.
 - Instalar las dependencias necesarias.
 - Preparar la estructura de carpetas.
-- Configurar la base de datos con Drizzle y SQLite.
+- Configurar Cloudflare D1 y Drizzle ORM.
 - Integrar Better Auth.
 - Preparar el README inicial.
 
@@ -123,16 +141,12 @@ Una categoría podrá tener varias tareas. Algunas categorías podrían ser trab
 - Añadir estados, prioridades y categorías.
 - Proteger los datos de cada usuario.
 - Añadir validaciones y gestión de errores.
-- Comprobar que todas las funciones funcionan correctamente.
+- Implementar filtros, búsqueda y ordenación.
+- Crear indicadores de resumen de tareas.
+- Adaptar el diseño a dispositivos móviles.
+- Comprobar el funcionamiento de las funcionalidades.
 
 ### Hito 4 - Revisión y entrega
 
-- Revisar y corregir errores.
-- Mejorar el diseño.
-- Publicar la aplicación en Cloudflare.
-- Comprobar el funcionamiento en producción.
-- Completar el README.
-- Actualizar la documentación.
-- Preparar la demostración para la defensa.
-
-**Fecha de entrega final: 18 de diciembre de 2026.**
+- Revisar y corregir posibles errores.
+- Mejorar los detalles del diseño
