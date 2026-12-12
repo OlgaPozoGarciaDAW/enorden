@@ -1,0 +1,466 @@
+
+---
+import Layout from '../layouts/Layout.astro';
+import { env } from 'cloudflare:workers';
+import { createAuth } from '../auth';
+
+const auth = createAuth(env);
+const session = await auth.api.getSession({
+  headers: Astro.request.headers,
+});
+
+if (!session) {
+  return Astro.redirect('/login');
+}
+---
+
+<Layout title="Mis tareas | EnOrden">
+  <main class="min-h-screen bg-slate-50">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+        <a href="/" class="text-2xl font-bold text-slate-800">EnOrden</a>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-slate-600">{session.user.name}</span>
+          <button id="logout" class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="mx-auto max-w-7xl px-6 py-10">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-800">Mis tareas</h1>
+        <p class="mt-2 text-slate-500">Organiza tu trabajo y ten todo bajo control.</p>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-[350px_1fr]">
+        <!-- FORMULARIO -->
+        <section class="h-fit rounded-xl border border-slate-200 bg-white p-6">
+          <h2 class="mb-5 text-xl font-semibold text-slate-800">Nueva tarea</h2>
+
+          <form id="task-form" class="space-y-4">
+            <div>
+              <label for="title" class="mb-1 block text-sm font-medium">Título *</label>
+              <input id="title" name="title" required maxlength="120"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </div>
+
+            <div>
+              <label for="description" class="mb-1 block text-sm font-medium">Descripción</label>
+              <textarea id="description" name="description" rows="3"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2"></textarea>
+            </div>
+
+            <div>
+              <label for="priority" class="mb-1 block text-sm font-medium">Prioridad</label>
+              <select id="priority" name="priority" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+                <option value="low">Baja</option>
+                <option value="medium" selected>Media</option>
+                <option value="high">Alta</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="categoryId" class="mb-1 block text-sm font-medium">Categoría</label>
+              <select id="categoryId" name="categoryId" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+                <option value="">Sin categoría</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="dueDate" class="mb-1 block text-sm font-medium">Fecha límite</label>
+              <input id="dueDate" name="dueDate" type="date"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </div>
+
+            <p id="form-message" class="text-sm" role="status"></p>
+
+            <button type="submit" class="w-full rounded-lg bg-slate-800 px-4 py-3 font-semibold text-white hover:bg-slate-700">
+              Añadir tarea
+            </button>
+          </form>
+        </section>
+
+        <!-- LISTADO -->
+        <section>
+          <h2 class="mb-5 text-xl font-semibold text-slate-800">Listado de tareas</h2>
+
+          <!-- BUSCADOR -->
+          <div class="mb-4">
+            <input
+              id="search"
+              type="search"
+              placeholder="Buscar tareas por título..."
+              class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3"
+            />
+          </div>
+
+          <!-- FILTROS -->
+          <div class="mb-5 grid gap-3 sm:grid-cols-3">
+            <div>
+              <label for="filter" class="mb-1 block text-sm font-medium text-slate-600">Estado</label>
+              <select id="filter" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="all">Todas</option>
+                <option value="pending">Pendientes</option>
+                <option value="completed">Completadas</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="priority-filter" class="mb-1 block text-sm font-medium text-slate-600">Prioridad</label>
+              <select id="priority-filter" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="all">Todas</option>
+                <option value="low">Baja</option>
+                <option value="medium">Media</option>
+                <option value="high">Alta</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="sort" class="mb-1 block text-sm font-medium text-slate-600">Ordenar por</label>
+              <select id="sort" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="newest">Más recientes</option>
+                <option value="oldest">Más antiguas</option>
+                <option value="due-asc">Fecha límite: primero las próximas</option>
+                <option value="due-desc">Fecha límite: primero las lejanas</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="list-message" class="mb-4 text-sm text-slate-500" role="status"></p>
+          <div id="task-list" class="space-y-3"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  type Task = {
+    id: number;
+    title: string;
+    description: string | null;
+    status: 'pending' | 'completed';
+    priority: 'low' | 'medium' | 'high';
+    dueDate: string | null;
+    categoryId: number | null;
+  };
+
+  type Category = {
+    id: number;
+    name: string;
+  };
+
+  const form = document.querySelector<HTMLFormElement>('#task-form')!;
+  const taskList = document.querySelector<HTMLDivElement>('#task-list')!;
+  const formMessage = document.querySelector<HTMLParagraphElement>('#form-message')!;
+  const listMessage = document.querySelector<HTMLParagraphElement>('#list-message')!;
+  const filter = document.querySelector<HTMLSelectElement>('#filter')!;
+  const priorityFilter = document.querySelector<HTMLSelectElement>('#priority-filter')!;
+  const sort = document.querySelector<HTMLSelectElement>('#sort')!;
+  const search = document.querySelector<HTMLInputElement>('#search')!;
+  const categorySelect = document.querySelector<HTMLSelectElement>('#categoryId')!;
+
+  let tasks: Task[] = [];
+  let categories: Category[] = [];
+
+  const priorityNames: Record<string, string> = {
+    low: 'Baja',
+    medium: 'Media',
+    high: 'Alta',
+  };
+
+  async function loadTasks() {
+    listMessage.textContent = 'Cargando tareas...';
+
+    try {
+      const response = await fetch('/api/tareas', {
+        credentials: 'include',
+      });
+
+      if (response.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error('No se pudieron cargar las tareas');
+      }
+
+      const data = await response.json() as {
+        tareas: Task[];
+        categorias: Category[];
+      };
+
+      tasks = data.tareas;
+      categories = data.categorias;
+
+      categorySelect.innerHTML = '<option value="">Sin categoría</option>';
+
+      for (const category of categories) {
+        const option = document.createElement('option');
+        option.value = String(category.id);
+        option.textContent = category.name;
+        categorySelect.appendChild(option);
+      }
+
+      renderTasks();
+    } catch (error) {
+      listMessage.textContent = error instanceof Error
+        ? error.message
+        : 'Error al cargar las tareas';
+    }
+  }
+
+  function renderTasks() {
+    taskList.innerHTML = '';
+
+    const searchText = search.value.trim().toLowerCase();
+
+    let visibleTasks = tasks.filter(task => {
+      const matchesStatus =
+        filter.value === 'all' || task.status === filter.value;
+
+      const matchesPriority =
+        priorityFilter.value === 'all' || task.priority === priorityFilter.value;
+
+      const matchesSearch =
+        task.title.toLowerCase().includes(searchText);
+
+      return matchesStatus && matchesPriority && matchesSearch;
+    });
+
+    switch (sort.value) {
+      case 'oldest':
+        visibleTasks.sort((a, b) => a.id - b.id);
+        break;
+
+      case 'due-asc':
+        visibleTasks.sort((a, b) => {
+          if (!a.dueDate) return 1;
+          if (!b.dueDate) return -1;
+          return a.dueDate.localeCompare(b.dueDate);
+        });
+        break;
+
+      case 'due-desc':
+        visibleTasks.sort((a, b) => {
+          if (!a.dueDate) return 1;
+          if (!b.dueDate) return -1;
+          return b.dueDate.localeCompare(a.dueDate);
+        });
+        break;
+
+      default:
+        visibleTasks.sort((a, b) => b.id - a.id);
+    }
+
+    listMessage.textContent =
+      `Mostrando ${visibleTasks.length} de ${tasks.length} tareas`;
+
+    if (visibleTasks.length === 0) {
+      taskList.innerHTML = `
+        <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+          No hay tareas que coincidan con los filtros.
+        </div>
+      `;
+      return;
+    }
+
+    for (const task of visibleTasks) {
+      const card = document.createElement('article');
+      card.className = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm';
+
+      const title = document.createElement('h3');
+      title.className = 'font-semibold text-slate-800';
+      title.textContent = task.title;
+
+      if (task.status === 'completed') {
+        title.classList.add('line-through', 'text-slate-400');
+      }
+
+      const description = document.createElement('p');
+      description.className = 'mt-2 text-sm text-slate-500';
+      description.textContent = task.description || 'Sin descripción';
+
+      const categoryName =
+        categories.find(category => category.id === task.categoryId)?.name
+        || 'Sin categoría';
+
+      const metadata = document.createElement('p');
+      metadata.className = 'mt-3 text-xs text-slate-500';
+      metadata.textContent =
+        `Prioridad: ${priorityNames[task.priority]}` +
+        ` · Categoría: ${categoryName}` +
+        (task.dueDate ? ` · Fecha límite: ${task.dueDate}` : '');
+
+      const status = document.createElement('span');
+      status.className = task.status === 'completed'
+        ? 'mt-3 inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs text-emerald-700'
+        : 'mt-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs text-amber-700';
+
+      status.textContent =
+        task.status === 'completed' ? 'Completada' : 'Pendiente';
+
+      const actions = document.createElement('div');
+      actions.className = 'mt-4 flex flex-wrap gap-2';
+
+      const completeButton = document.createElement('button');
+      completeButton.className = 'rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 hover:bg-emerald-100';
+      completeButton.textContent =
+        task.status === 'completed' ? 'Reabrir' : 'Completar';
+
+      completeButton.addEventListener('click', () =>
+        updateTask(task.id, {
+          status: task.status === 'completed' ? 'pending' : 'completed',
+        })
+      );
+
+      const editButton = document.createElement('button');
+      editButton.className = 'rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-700 hover:bg-blue-100';
+      editButton.textContent = 'Editar';
+      editButton.addEventListener('click', () => editTask(task));
+
+      const deleteButton = document.createElement('button');
+      deleteButton.className = 'rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 hover:bg-red-100';
+      deleteButton.textContent = 'Eliminar';
+      deleteButton.addEventListener('click', () => deleteTask(task.id));
+
+      actions.append(completeButton, editButton, deleteButton);
+      card.append(title, description, metadata, status, actions);
+      taskList.appendChild(card);
+    }
+  }
+
+  async function updateTask(id: number, changes: Partial<Task>) {
+    try {
+      const response = await fetch(`/api/tareas/${id}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(changes),
+      });
+
+      if (!response.ok) {
+        listMessage.textContent = 'No se pudo actualizar la tarea.';
+        return;
+      }
+
+      await loadTasks();
+    } catch {
+      listMessage.textContent = 'Error de conexión al actualizar la tarea.';
+    }
+  }
+
+  async function editTask(task: Task) {
+    const title = prompt('Nuevo título:', task.title);
+    if (title === null) return;
+
+    if (!title.trim()) {
+      alert('El título no puede estar vacío.');
+      return;
+    }
+
+    const description = prompt('Nueva descripción:', task.description || '');
+    if (description === null) return;
+
+    const priority = prompt('Prioridad: low, medium o high', task.priority);
+
+    if (!priority || !['low', 'medium', 'high'].includes(priority)) {
+      alert('Prioridad no válida.');
+      return;
+    }
+
+    await updateTask(task.id, {
+      title,
+      description,
+      priority: priority as Task['priority'],
+    });
+  }
+
+  async function deleteTask(id: number) {
+    if (!confirm('¿Seguro que quieres eliminar esta tarea?')) return;
+
+    try {
+      const response = await fetch(`/api/tareas/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        listMessage.textContent = 'No se pudo eliminar la tarea.';
+        return;
+      }
+
+      await loadTasks();
+    } catch {
+      listMessage.textContent = 'Error de conexión al eliminar la tarea.';
+    }
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const data = new FormData(form);
+
+    const body = {
+      title: data.get('title'),
+      description: data.get('description'),
+      priority: data.get('priority'),
+      categoryId: data.get('categoryId')
+        ? Number(data.get('categoryId'))
+        : null,
+      dueDate: data.get('dueDate'),
+    };
+
+    formMessage.textContent = 'Guardando tarea...';
+    formMessage.className = 'text-sm text-slate-500';
+
+    try {
+      const response = await fetch('/api/tareas', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        formMessage.textContent =
+          result.error || 'No se pudo crear la tarea.';
+        formMessage.className = 'text-sm text-red-600';
+        return;
+      }
+
+      form.reset();
+      formMessage.textContent = 'Tarea creada correctamente.';
+      formMessage.className = 'text-sm text-emerald-600';
+
+      await loadTasks();
+    } catch {
+      formMessage.textContent = 'Error de conexión al crear la tarea.';
+      formMessage.className = 'text-sm text-red-600';
+    }
+  });
+
+  filter.addEventListener('change', renderTasks);
+  priorityFilter.addEventListener('change', renderTasks);
+  sort.addEventListener('change', renderTasks);
+  search.addEventListener('input', renderTasks);
+
+  document.querySelector<HTMLButtonElement>('#logout')
+    ?.addEventListener('click', async () => {
+      const response = await fetch('/api/auth/sign-out', {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        window.location.href = '/login';
+      }
+    });
+
+  loadTasks();
+</script>

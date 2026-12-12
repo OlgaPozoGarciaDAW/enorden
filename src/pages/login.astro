@@ -1,0 +1,84 @@
+
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Iniciar sesión | EnOrden">
+  <main class="min-h-screen flex items-center justify-center bg-slate-50 px-6 py-12">
+    <section class="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
+      <div class="mb-8 text-center">
+        <h1 class="text-3xl font-bold text-slate-800">EnOrden</h1>
+        <p class="mt-2 text-slate-500">Accede a tu espacio de trabajo.</p>
+      </div>
+
+      <form id="login-form" class="space-y-5">
+        <div>
+          <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Correo electrónico</label>
+          <input id="email" name="email" type="email" required
+            class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500" />
+        </div>
+
+        <div>
+          <label for="password" class="mb-2 block text-sm font-medium text-slate-700">Contraseña</label>
+          <input id="password" name="password" type="password" required
+            class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500" />
+        </div>
+
+        <p id="message" class="text-sm" role="status"></p>
+
+        <button type="submit"
+          class="w-full rounded-lg bg-slate-800 px-4 py-3 font-semibold text-white hover:bg-slate-700">
+          Iniciar sesión
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-slate-500">
+        ¿Todavía no tienes cuenta?
+        <a href="/registro" class="font-semibold text-blue-600 hover:underline">Regístrate</a>
+      </p>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#login-form');
+  const message = document.querySelector<HTMLParagraphElement>('#message');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!form || !message) return;
+
+    const data = new FormData(form);
+    message.textContent = 'Iniciando sesión...';
+    message.className = 'text-sm text-slate-500';
+
+    try {
+      const response = await fetch('/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          email: data.get('email'),
+          password: data.get('password'),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || 'No se ha podido iniciar sesión.');
+      }
+
+      message.textContent = '¡Bienvenido! Redirigiendo...';
+      message.className = 'text-sm text-green-600';
+
+      window.location.href = '/tareas';
+    } catch (error) {
+      message.textContent = error instanceof Error
+        ? error.message
+        : 'Ha ocurrido un error.';
+      message.className = 'text-sm text-red-600';
+    }
+  });
+</script>
