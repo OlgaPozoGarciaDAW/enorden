@@ -4,6 +4,10 @@
 
 Su objetivo es facilitar la organización del trabajo personal mediante una interfaz sencilla, intuitiva y adaptable a diferentes dispositivos.
 
+**Aplicación publicada:** https://enorden.hola-workers-olga.workers.dev
+
+**Repositorio:** https://github.com/OlgaPozoGarciaDAW/enorden
+
 ## Tecnologías utilizadas
 
 - **Astro 7:** framework para el desarrollo de la aplicación.
@@ -20,8 +24,7 @@ Su objetivo es facilitar la organización del trabajo personal mediante una inte
 - Inicio y cierre de sesión.
 - Protección de páginas privadas.
 - Gestión individual de tareas por usuario.
-- Creación de tareas.
-- Edición y eliminación de tareas.
+- Creación, edición y eliminación de tareas.
 - Cambio de estado entre pendientes y completadas.
 - Clasificación por prioridad: baja, media y alta.
 - Organización mediante categorías.
@@ -48,7 +51,7 @@ Clonar el repositorio:
 git clone https://github.com/OlgaPozoGarciaDAW/enorden.git
 ```
 
-Acceder a la carpeta:
+Acceder a la carpeta del proyecto:
 
 ```bash
 cd enorden
@@ -71,18 +74,18 @@ BETTER_AUTH_URL="http://localhost:4321"
 
 `BETTER_AUTH_SECRET` debe contener un secreto seguro generado para el entorno local.
 
-**Importante:** no compartir ni subir este archivo al repositorio.
+**Importante:** el archivo `.dev.vars` contiene información sensible y no debe compartirse ni subirse al repositorio.
 
 ## Base de datos
 
-El proyecto utiliza Cloudflare D1 y Drizzle ORM.
+El proyecto utiliza Cloudflare D1 y Drizzle ORM para gestionar la base de datos.
 
-Las migraciones de la base de datos se encuentran en la carpeta `drizzle/`.
+Las migraciones se encuentran en la carpeta `drizzle/`.
 
 Para aplicar las migraciones en el entorno local:
 
 ```bash
-node_modules/.bin/wrangler d1 migrations apply enorden-db --local
+npx wrangler d1 migrations apply enorden-db --local
 ```
 
 ## Ejecución en local
@@ -107,6 +110,18 @@ npm run build
 
 Los archivos generados se encuentran en la carpeta `dist/`.
 
+## Despliegue
+
+La aplicación está desplegada mediante **Cloudflare Workers** y utiliza una base de datos **Cloudflare D1**.
+
+La versión publicada está disponible en:
+
+https://enorden.hola-workers-olga.workers.dev
+
+La configuración del despliegue se encuentra en el archivo `wrangler.jsonc`.
+
+Las variables de entorno necesarias para producción se configuran mediante los secretos de Cloudflare Workers.
+
 ## Estructura del proyecto
 
 ```text
@@ -130,7 +145,6 @@ enorden/
 │   │   └── index.astro
 │   ├── styles/
 │   └── auth.ts
-├── .dev.vars
 ├── astro.config.mjs
 ├── drizzle.config.ts
 ├── wrangler.jsonc
