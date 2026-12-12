@@ -1,96 +1,91 @@
 # EnOrden
 
-**EnOrden** es una aplicación web de gestión de tareas desarrollada como proyecto final del ciclo formativo de Desarrollo de Aplicaciones Web (DAW).
+**Aplicación web de gestión de tareas para pequeñas empresas y profesionales autónomos.**
 
-Su objetivo es facilitar la organización del trabajo personal mediante una interfaz sencilla, intuitiva y adaptable a diferentes dispositivos.
+## 1. Descripción del proyecto
 
-**Aplicación publicada:** https://enorden.hola-workers-olga.workers.dev
+EnOrden es una aplicación web desarrollada para **Gestión Ágil**, una empresa ficticia dedicada a la gestión administrativa y documental de pequeñas empresas y trabajadores autónomos.
 
-**Repositorio:** https://github.com/OlgaPozoGarciaDAW/enorden
+El proyecto surge de la necesidad de organizar las tareas de trabajo en un único espacio, evitando depender de notas, correos electrónicos y hojas de cálculo independientes.
 
-## Tecnologías utilizadas
+Cada usuario dispone de su propia cuenta y puede gestionar sus tareas de forma individual.
 
-- **Astro 7:** framework para el desarrollo de la aplicación.
-- **TypeScript:** lenguaje utilizado para implementar la lógica.
-- **Tailwind CSS 4:** estilos y diseño responsive.
-- **Cloudflare Workers:** entorno de ejecución de la aplicación.
-- **Cloudflare D1:** base de datos SQL compatible con SQLite.
-- **Drizzle ORM:** gestión de consultas y estructura de la base de datos.
-- **Better Auth:** autenticación y gestión de sesiones.
+## 2. Funcionalidades
 
-## Funcionalidades
+La aplicación permite:
 
-- Registro de nuevos usuarios.
-- Inicio y cierre de sesión.
-- Protección de páginas privadas.
-- Gestión individual de tareas por usuario.
-- Creación, edición y eliminación de tareas.
-- Cambio de estado entre pendientes y completadas.
-- Clasificación por prioridad: baja, media y alta.
-- Organización mediante categorías.
-- Asignación de fechas límite.
-- Búsqueda de tareas por título.
-- Filtrado por estado y prioridad.
-- Ordenación por fecha de creación y fecha límite.
-- Resumen de tareas totales, pendientes y completadas.
-- Diseño responsive para escritorio y dispositivos móviles.
+- Registro de usuarios e inicio y cierre de sesión.
+- Acceso protegido a la zona privada.
+- Creación, consulta, edición y eliminación de tareas.
+- Asignación de categorías y prioridades.
+- Gestión de fechas de vencimiento.
+- Marcado de tareas como completadas y posibilidad de reabrirlas.
+- Búsqueda de tareas.
+- Filtros por estado y prioridad.
+- Ordenación de tareas.
+- Resumen del estado de las tareas.
+- Interfaz adaptable a dispositivos móviles y de escritorio.
 
-## Requisitos previos
+Cada usuario únicamente puede consultar y gestionar sus propias tareas.
 
-Para ejecutar el proyecto en local se necesita:
+## 3. Tecnologías utilizadas
+
+| Tecnología | Utilización |
+|---|---|
+| Astro 7 | Framework principal de la aplicación. |
+| TypeScript | Tipado y mantenimiento del código. |
+| Tailwind CSS 4 | Diseño y estilos de la interfaz. |
+| Cloudflare D1 | Base de datos SQLite gestionada en Cloudflare. |
+| Drizzle ORM | Consultas y gestión de la base de datos. |
+| Better Auth | Registro, autenticación y gestión de sesiones. |
+| Cloudflare Workers | Despliegue y ejecución de la aplicación. |
+| Git y GitHub | Control de versiones y alojamiento del código. |
+
+### Justificación tecnológica
+
+Se ha elegido Astro por su capacidad para desarrollar aplicaciones web con una estructura sencilla y un buen rendimiento. TypeScript facilita la detección de errores durante el desarrollo y Tailwind CSS permite construir una interfaz adaptable.
+
+Cloudflare D1 proporciona una base de datos compatible con SQLite, mientras que Drizzle ORM facilita el acceso y la gestión de los datos. Better Auth se encarga de la autenticación de usuarios y Cloudflare Workers permite desplegar la aplicación en producción.
+
+## 4. Instalación y ejecución local
+
+### Requisitos previos
 
 - Node.js.
 - npm.
 - Git.
 
-## Instalación
-
-Clonar el repositorio:
+### Clonar el repositorio
 
 ```bash
 git clone https://github.com/OlgaPozoGarciaDAW/enorden.git
-```
-
-Acceder a la carpeta del proyecto:
-
-```bash
 cd enorden
 ```
 
-Instalar las dependencias:
+### Instalar dependencias
 
 ```bash
 npm install
 ```
 
-## Configuración de variables de entorno
+### Configurar las variables de entorno
 
 Crear un archivo `.dev.vars` en la raíz del proyecto con las siguientes variables:
 
 ```env
-BETTER_AUTH_SECRET="TU_SECRETO"
-BETTER_AUTH_URL="http://localhost:4321"
+BETTER_AUTH_SECRET=tu_secreto
+BETTER_AUTH_URL=http://localhost:4321
 ```
 
-`BETTER_AUTH_SECRET` debe contener un secreto seguro generado para el entorno local.
+`BETTER_AUTH_SECRET` debe contener un secreto propio y seguro. No debe compartirse ni subirse al repositorio.
 
-**Importante:** el archivo `.dev.vars` contiene información sensible y no debe compartirse ni subirse al repositorio.
-
-## Base de datos
-
-El proyecto utiliza Cloudflare D1 y Drizzle ORM para gestionar la base de datos.
-
-Las migraciones se encuentran en la carpeta `drizzle/`.
-
-Para aplicar las migraciones en el entorno local:
+### Aplicar las migraciones locales
 
 ```bash
 npx wrangler d1 migrations apply enorden-db --local
 ```
 
-## Ejecución en local
-
-Iniciar el servidor de desarrollo:
+### Iniciar el servidor de desarrollo
 
 ```bash
 npm run dev
@@ -98,62 +93,54 @@ npm run dev
 
 La aplicación estará disponible en:
 
-http://localhost:4321
+`http://localhost:4321`
 
-## Compilación
-
-Para generar la versión de producción:
+### Comprobar la compilación
 
 ```bash
 npm run build
 ```
 
-Los archivos generados se encuentran en la carpeta `dist/`.
+## 5. Despliegue en producción
 
-## Despliegue
+La aplicación está desplegada mediante Cloudflare Workers y utiliza Cloudflare D1 como base de datos.
 
-La aplicación está desplegada mediante **Cloudflare Workers** y utiliza una base de datos **Cloudflare D1**.
-
-La versión publicada está disponible en:
+**URL pública:**
 
 https://enorden.hola-workers-olga.workers.dev
 
-La configuración del despliegue se encuentra en el archivo `wrangler.jsonc`.
-
-Las variables de entorno necesarias para producción se configuran mediante los secretos de Cloudflare Workers.
-
-## Estructura del proyecto
+## 6. Estructura del proyecto
 
 ```text
 enorden/
-├── drizzle/
-│   └── Migraciones de la base de datos
-├── public/
+├── drizzle/              # Migraciones de la base de datos
+├── public/               # Recursos estáticos
 ├── src/
-│   ├── db/
-│   │   ├── index.ts
-│   │   └── schema.ts
-│   ├── layouts/
-│   │   └── Layout.astro
-│   ├── pages/
-│   │   ├── api/
-│   │   │   ├── auth/
-│   │   │   └── tareas/
-│   │   ├── login.astro
-│   │   ├── registro.astro
-│   │   ├── tareas.astro
-│   │   └── index.astro
-│   ├── styles/
-│   └── auth.ts
-├── astro.config.mjs
-├── drizzle.config.ts
-├── wrangler.jsonc
-├── package.json
-└── README.md
+│   ├── db/               # Esquema y conexión con D1
+│   ├── pages/             # Páginas y endpoints API
+│   └── auth.ts            # Configuración de Better Auth
+├── .dev.vars              # Variables locales (no se sube a Git)
+├── astro.config.mjs       # Configuración de Astro
+├── drizzle.config.ts      # Configuración de Drizzle
+├── wrangler.jsonc         # Configuración de Cloudflare
+└── package.json           # Dependencias y scripts
 ```
 
-## Autoría
+## 7. Decisiones y alcance del proyecto
 
-Proyecto desarrollado como trabajo final del ciclo formativo de Desarrollo de Aplicaciones Web (DAW).
+El proyecto se ha centrado en desarrollar una aplicación funcional que cubra las necesidades principales de gestión de tareas.
 
-**EnOrden — Organiza tu día, simplifica tu trabajo.**
+Se ha priorizado la autenticación, la separación de los datos de cada usuario y las operaciones principales sobre las tareas.
+
+Quedan fuera del alcance de esta versión funcionalidades adicionales como:
+
+- Compartir tareas entre usuarios.
+- Asignar tareas a otros trabajadores.
+- Notificaciones por correo electrónico.
+- Recordatorios automáticos.
+- Aplicación móvil nativa.
+- Calendario avanzado.
+
+## 8. Autoría
+
+Proyecto desarrollado como trabajo final del ciclo formativo de **Desarrollo de Aplicaciones Web (DAW)**.
