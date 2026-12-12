@@ -1,22 +1,41 @@
-
 ---
 import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="EnOrden | Inicio">
-  <main class="min-h-screen flex items-center justify-center bg-slate-50 px-6">
-    <section class="text-center max-w-lg">
-      <h1 class="text-5xl font-bold text-slate-800 mb-4">
+  <main class="min-h-screen flex items-center justify-center bg-slate-50 px-6 py-12">
+    <section class="w-full max-w-lg rounded-2xl bg-white p-10 text-center shadow-sm">
+      <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-700 text-3xl font-extrabold text-white">
+        E
+      </div>
+
+      <h1 class="mb-4 text-5xl font-bold text-slate-800">
         EnOrden
       </h1>
 
-      <p class="text-lg text-slate-600 mb-6">
+      <p class="mb-3 text-lg text-slate-600">
         Organiza tus tareas de forma sencilla y ten todo bajo control.
       </p>
 
-      <p class="text-sm text-slate-400">
+      <p class="mb-8 text-sm text-slate-400">
         Tu espacio para organizar el día a día.
       </p>
+
+      <div class="flex flex-col gap-3">
+        <a
+          href="/login"
+          class="w-full rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800"
+        >
+          Iniciar sesión
+        </a>
+
+        <a
+          href="/registro"
+          class="w-full rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+          Crear una cuenta
+        </a>
+      </div>
     </section>
   </main>
 </Layout>
